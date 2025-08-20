@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.16)
+project(PhotoShopEditorGUI)
+
+# Set C++ standard
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Find required packages
+find_package(OpenCV REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets)
+
+# Enable Qt MOC
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC ON)
+
+# Include directories
+include_directories(${OpenCV_INCLUDE_DIRS})
+
+# Add executable
+add_executable(photoshop_gui 
+    gui_main.cpp
+    gui_editor.cpp
+)
+
+# Link libraries
+target_link_libraries(photoshop_gui 
+    ${OpenCV_LIBS}
+    Qt6::Core
+    Qt6::Widgets
+)
+
+# Print information
+message(STATUS "OpenCV version: ${OpenCV_VERSION}")
+message(STATUS "Qt version: ${Qt6_VERSION}")

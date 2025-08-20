@@ -1,0 +1,65 @@
+# Makefile for Qt GUI PhotoShop Editor
+CXX = g++
+CXXFLAGS = -std=c++17 -Wall -Wextra -fPIC
+OPENCV_LIBS = $(shell pkg-config --libs opencv4)
+OPENCV_CFLAGS = $(shell pkg-config --cflags opencv4)
+
+# Qt6 direct paths (Ubuntu 22.04)
+QT_INCLUDE = -I/usr/include/x86_64-linux-gnu/qt6 -I/usr/include/x86_64-linux-gnu/qt6/QtCore -I/usr/include/x86_64-linux-gnu/qt6/QtWidgets -I/usr/include/x86_64-linux-gnu/qt6/QtGui
+QT_LIBS = -lQt6Core -lQt6Widgets -lQt6Gui
+
+TARGET = photoshop_gui
+SOURCES = gui_main.cpp gui_editor.cpp
+HEADERS = gui_editor.h
+OBJECTS = $(SOURCES:.cpp=.o) gui_editor.moc.o
+MOC_FILES = gui_editor.moc.cpp
+
+# Default target
+all: $(TARGET)
+
+# Build the executable
+$(TARGET): $(OBJECTS)
+	$(CXX) $(OBJECTS) -o $(TARGET) $(OPENCV_LIBS) $(QT_LIBS)
+
+# Generate MOC files
+gui_editor.moc.cpp: gui_editor.h
+	/usr/lib/qt6/libexec/moc -o gui_editor.moc.cpp gui_editor.h
+
+# Compile MOC files
+gui_editor.moc.o: gui_editor.moc.cpp
+	$(CXX) $(CXXFLAGS) $(OPENCV_CFLAGS) $(QT_INCLUDE) -c gui_editor.moc.cpp -o gui_editor.moc.o
+
+# Compile source files
+%.o: %.cpp
+	$(CXX) $(CXXFLAGS) $(OPENCV_CFLAGS) $(QT_INCLUDE) -c $< -o $@
+
+# Clean build files
+clean:
+	rm -f $(OBJECTS) $(TARGET) $(MOC_FILES)
+
+# Install dependencies (Ubuntu/Debian)
+install-deps:
+	sudo apt update
+	sudo apt install -y libopencv-dev qt6-base-dev qt6-tools-dev-tools build-essential
+
+# Install dependencies (WSL2 specific)
+install-deps-wsl:
+	sudo apt update
+	sudo apt install -y libopencv-dev qt6-base-dev qt6-tools-dev-tools build-essential
+	sudo apt install -y libxcb-xinerama0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-xfixes0
+
+# Run the program
+run: $(TARGET)
+	./$(TARGET)
+
+# Show help
+help:
+	@echo "Available targets:"
+	@echo "  all            - Build the GUI program"
+	@echo "  clean          - Remove build files"
+	@echo "  install-deps   - Install OpenCV and Qt6 (Ubuntu/Debian)"
+	@echo "  install-deps-wsl - Install dependencies for WSL2"
+	@echo "  run            - Build and run the GUI program"
+	@echo "  help           - Show this help"
+
+.PHONY: all clean install-deps install-deps-wsl run help
